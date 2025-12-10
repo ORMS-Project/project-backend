@@ -1,210 +1,158 @@
-import React, { useState } from 'react';
-import { Form, Button, Card, Container, Alert, Spinner } from 'react-bootstrap';
-import { useNavigate } from 'react-router-dom';
-import api from '../../config/api';
-import './Login.css';
+import React, { useState } from "react";
+import { Form, Button, Alert, Spinner } from "react-bootstrap";
+import { useNavigate } from "react-router-dom";
+import api from "../../config/api";
+import "./Login.css";
 
 const Login = () => {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
-    console.log('🔄 Attempting login...', { username });
-
     try {
-      const response = await api.post('/auth/login', {
-        username,
-        password
-      });
-
-      console.log('✅ Login response:', response.data);
+      const response = await api.post("/auth/login", { username, password });
 
       if (response.data.success) {
         const { user } = response.data;
-        
-        // Store user info in localStorage
-        localStorage.setItem('user', JSON.stringify(user));
-        
-        // Navigate based on role
-        switch (user.role) {
-          case 'admin':
-            navigate('/admin/dashboard');
-            break;
-          case 'teacher':
-            navigate('/teacher/dashboard');
-            break;
-          case 'student':
-            navigate('/student/dashboard');
-            break;
-          default:
-            setError('Unknown user role');
-        }
+        localStorage.setItem("user", JSON.stringify(user));
+
+        if (user.role === "admin") navigate("/admin/dashboard");
+        else if (user.role === "teacher") navigate("/teacher/dashboard");
+        else if (user.role === "student") navigate("/student/dashboard");
+        else setError("Unknown user role");
       } else {
-        setError(response.data.message || 'Login failed');
+        setError(response.data.message || "Login failed");
       }
     } catch (err) {
-      console.error('❌ Login error:', err);
-      const errorMessage = err.response?.data?.message || 
-                          err.message || 
-                          'Login failed. Please check your credentials and try again.';
-      setError(errorMessage);
+      setError(
+        err.response?.data?.message ||
+          "Login failed. Please check your credentials."
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const handleDemoLogin = (role) => {
-    let demoUsername = '';
-    let demoPassword = '';
-    
-    switch(role) {
-      case 'admin':
-        demoUsername = 'admin';
-        demoPassword = 'admin123';
-        break;
-      case 'teacher':
-        demoUsername = 'teacher1';
-        demoPassword = 'teacher123';
-        break;
-      case 'student':
-        demoUsername = 'student1';
-        demoPassword = 'student123';
-        break;
-      default:
-        return;
-    }
-    
-    setUsername(demoUsername);
-    setPassword(demoPassword);
-    
-    // Auto-submit after a delay
+    const demos = {
+      admin: { username: "admin", password: "admin123" },
+      teacher: { username: "teacher1", password: "teacher123" },
+      student: { username: "student1", password: "student123" }
+    };
+
+    setUsername(demos[role].username);
+    setPassword(demos[role].password);
+
     setTimeout(() => {
-      const submitEvent = new Event('submit', { cancelable: true });
-      const form = document.querySelector('form');
-      if (form) {
-        form.dispatchEvent(submitEvent);
-      }
-    }, 100);
+      document.getElementById("login-form").dispatchEvent(
+        new Event("submit", { cancelable: true })
+      );
+    }, 150);
   };
 
   return (
-    <Container className="login-container">
-      <div className="login-wrapper">
-        <Card className="login-card">
-          <Card.Header className="text-center bg-primary text-white">
-            <h4 className="mb-0">Polytechnic Result Management System</h4>
-          </Card.Header>
-          <Card.Body>
-            <div className="text-center mb-4">
-              <h5>Login to Your Account</h5>
-              <p className="text-muted">Enter your credentials to access the system</p>
-            </div>
+    <div className="login-container">
 
-            {error && (
-              <Alert variant="danger" onClose={() => setError('')} dismissible>
-                <strong>Error:</strong> {error}
-              </Alert>
+      {/* LOGIN CARD */}
+      <div className="login-card">
+        <h2 className="login-title">Polytechnic RMS</h2>
+
+        <p className="text-center text-muted mb-3">
+          Login to access your dashboard
+        </p>
+
+        {error && (
+          <Alert
+            variant="danger"
+            onClose={() => setError("")}
+            dismissible
+            className="py-2"
+          >
+            {error}
+          </Alert>
+        )}
+
+        <Form id="login-form" onSubmit={handleSubmit}>
+          <div className="input-box">
+            <input
+              type="text"
+              placeholder="Username or Email"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <div className="input-box">
+            <input
+              type="password"
+              placeholder="Enter Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              disabled={loading}
+            />
+          </div>
+
+          <button className="login-btn" disabled={loading}>
+            {loading ? (
+              <>
+                <Spinner
+                  animation="border"
+                  size="sm"
+                  className="me-2"
+                />
+                Logging in...
+              </>
+            ) : (
+              "Login"
             )}
+          </button>
+        </Form>
 
-            <Form onSubmit={handleSubmit}>
-              <Form.Group className="mb-3">
-                <Form.Label>Username or Email</Form.Label>
-                <Form.Control
-                  type="text"
-                  placeholder="Enter username or email"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  required
-                  disabled={loading}
-                  autoFocus
-                />
-              </Form.Group>
+        {/* DEMO LOGIN BUTTONS */}
+        <div className="demo-section">
+          <h6 className="text-muted text-center mb-2">Demo Login</h6>
 
-              <Form.Group className="mb-3">
-                <Form.Label>Password</Form.Label>
-                <Form.Control
-                  type="password"
-                  placeholder="Enter password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  disabled={loading}
-                />
-              </Form.Group>
+          <button
+            className="demo-btn admin"
+            disabled={loading}
+            onClick={() => handleDemoLogin("admin")}
+          >
+            Login as Admin
+          </button>
 
-              <Button 
-                variant="primary" 
-                type="submit" 
-                className="w-100 mb-3"
-                disabled={loading}
-              >
-                {loading ? (
-                  <>
-                    <Spinner
-                      as="span"
-                      animation="border"
-                      size="sm"
-                      role="status"
-                      aria-hidden="true"
-                      className="me-2"
-                    />
-                    Logging in...
-                  </>
-                ) : (
-                  'Login'
-                )}
-              </Button>
-            </Form>
+          <button
+            className="demo-btn teacher"
+            disabled={loading}
+            onClick={() => handleDemoLogin("teacher")}
+          >
+            Login as Teacher
+          </button>
 
-            <div className="text-center mt-4">
-              <h6 className="text-muted mb-3">Demo Credentials</h6>
-              <div className="d-flex flex-column gap-2">
-                <Button 
-                  variant="outline-primary" 
-                  size="sm"
-                  onClick={() => handleDemoLogin('admin')}
-                  disabled={loading}
-                >
-                  Login as Admin
-                </Button>
-                <Button 
-                  variant="outline-success" 
-                  size="sm"
-                  onClick={() => handleDemoLogin('teacher')}
-                  disabled={loading}
-                >
-                  Login as Teacher
-                </Button>
-                <Button 
-                  variant="outline-info" 
-                  size="sm"
-                  onClick={() => handleDemoLogin('student')}
-                  disabled={loading}
-                >
-                  Login as Student
-                </Button>
-              </div>
-              
-              <div className="mt-3">
-                <small className="text-muted">
-                  <strong>Default passwords:</strong> admin123, teacher123, student123
-                </small>
-              </div>
-            </div>
-          </Card.Body>
-          <Card.Footer className="text-center text-muted">
-            <small>© {new Date().getFullYear()} Polytechnic Result System</small>
-          </Card.Footer>
-        </Card>
+          <button
+            className="demo-btn student"
+            disabled={loading}
+            onClick={() => handleDemoLogin("student")}
+          >
+            Login as Student
+          </button>
+        </div>
+
+        <p className="footer-year">
+          © {new Date().getFullYear()} Polytechnic Result System
+        </p>
       </div>
-    </Container>
+    </div>
   );
 };
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
   Container,
   Row,
@@ -10,35 +10,42 @@ import {
   Spinner,
   Badge,
   InputGroup,
-  FormControl
-} from 'react-bootstrap';
-import api from '../../config/api';
+  FormControl,
+} from "react-bootstrap";
+import api from "../../config/api"; // your axios instance
 
 const TeacherStudents = () => {
   const [students, setStudents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [searchTerm, setSearchTerm] = useState('');
+  const [error, setError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
 
+  // Load students on mount
   useEffect(() => {
     fetchStudents();
   }, []);
 
+  // 📌 FETCH STUDENTS LIST
   const fetchStudents = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/teacher/students');
-      setStudents(response.data);
-      setError('');
+      setError("");
+
+      const res = await api.get("/teacher/students", {
+        withCredentials: true,
+      });
+
+      setStudents(res.data);
     } catch (err) {
-      setError('Failed to fetch students. Please try again.');
-      console.error('Error fetching students:', err);
+      console.error("❌ Fetch Students Error:", err);
+      setError("Failed to fetch students. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const filteredStudents = students.filter(student =>
+  // 📌 FILTER STUDENTS
+  const filteredStudents = students.filter((student) =>
     student.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
     student.rollNumber.toLowerCase().includes(searchTerm.toLowerCase()) ||
     student.department.toLowerCase().includes(searchTerm.toLowerCase())
@@ -46,7 +53,10 @@ const TeacherStudents = () => {
 
   if (loading) {
     return (
-      <Container className="d-flex justify-content-center align-items-center" style={{ minHeight: '60vh' }}>
+      <Container
+        className="d-flex justify-content-center align-items-center"
+        style={{ minHeight: "60vh" }}
+      >
         <Spinner animation="border" />
       </Container>
     );
@@ -61,8 +71,9 @@ const TeacherStudents = () => {
         </Col>
       </Row>
 
+      {/* ERROR ALERT */}
       {error && (
-        <Alert variant="danger" onClose={() => setError('')} dismissible>
+        <Alert variant="danger" onClose={() => setError("")} dismissible>
           {error}
         </Alert>
       )}
@@ -92,6 +103,7 @@ const TeacherStudents = () => {
             </Button>
           </div>
         </Card.Header>
+
         <Card.Body>
           {students.length === 0 ? (
             <div className="text-center py-5">
@@ -120,15 +132,15 @@ const TeacherStudents = () => {
                     <th>Status</th>
                   </tr>
                 </thead>
+
                 <tbody>
                   {filteredStudents.map((student, index) => (
                     <tr key={student._id}>
                       <td>{index + 1}</td>
                       <td>
-                        <Badge bg="primary">
-                          {student.rollNumber}
-                        </Badge>
+                        <Badge bg="primary">{student.rollNumber}</Badge>
                       </td>
+
                       <td>
                         <div className="d-flex align-items-center">
                           <div className="avatar-circle bg-success text-white me-2">
@@ -137,19 +149,25 @@ const TeacherStudents = () => {
                           {student.fullName}
                         </div>
                       </td>
+
                       <td>{student.department}</td>
                       <td>
                         <Badge bg="info">{student.year}</Badge>
                       </td>
                       <td>{student.branch}</td>
+
                       <td>
-                        <a href={`mailto:${student.email}`} className="text-decoration-none">
+                        <a
+                          href={`mailto:${student.email}`}
+                          className="text-decoration-none"
+                        >
                           {student.email}
                         </a>
                       </td>
+
                       <td>
-                        <Badge bg={student.isActive ? 'success' : 'secondary'}>
-                          {student.isActive ? 'Active' : 'Inactive'}
+                        <Badge bg={student.isActive ? "success" : "secondary"}>
+                          {student.isActive ? "Active" : "Inactive"}
                         </Badge>
                       </td>
                     </tr>

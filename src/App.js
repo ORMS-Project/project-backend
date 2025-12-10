@@ -12,26 +12,34 @@ import StudentDashboard from './components/student/StudentDashboard';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 
 function App() {
+
   return (
-    <Router>
-      <div className="App">
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          
-          {/* Protected routes */}
-          <Route path="/" element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }>
-            <Route path="admin/*" element={<AdminDashboard />} />
-            <Route path="teacher/*" element={<TeacherDashboard />} />
-            <Route path="student/*" element={<StudentDashboard />} />
-            <Route index element={<Navigate to="/login" />} />
-          </Route>
-        </Routes>
-      </div>
-    </Router>
+    <>
+      
+
+      <Router>
+        <div className="App">
+          <Routes>
+            <Route path="/login" element={<Login />} />
+
+            {/* Protected Routes */}
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            >
+              <Route path="admin/*" element={<AdminDashboard />} />
+              <Route path="teacher/*" element={<TeacherDashboard />} />
+              <Route path="student/*" element={<StudentDashboard />} />
+              <Route index element={<Navigate to="/login" />} />
+            </Route>
+          </Routes>
+        </div>
+      </Router>
+    </>
   );
 }
 
